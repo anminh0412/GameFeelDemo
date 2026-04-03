@@ -16,6 +16,10 @@ public class CameraController : MonoBehaviour
     [Tooltip("Tốc độ chuyển động mượt của camera")]
     [SerializeField] private float smoothSpeed = 5f;
 
+    [Header("Shake Settings")]
+    [SerializeField] private float shakeDecay = 15f;
+    private float _currentShakeIntensity;
+
     private float _currentRotationY;
 
     private Quaternion _initialRotation;
@@ -33,9 +37,24 @@ public class CameraController : MonoBehaviour
 
         targetY = Mathf.Clamp(targetY, minRotationY, maxRotationY);
 
-        _currentRotationY = Mathf.Lerp(_currentRotationY, targetY, Time.deltaTime * smoothSpeed);
+        _currentRotationY = Mathf.Lerp(_currentRotationY, targetY, Time.unscaledDeltaTime * smoothSpeed);
 
         Vector3 euler = _initialRotation.eulerAngles;
-        transform.rotation = Quaternion.Euler(euler.x, euler.y + _currentRotationY, euler.z);
+        Quaternion targetRotation = Quaternion.Euler(euler.x, euler.y + _currentRotationY, euler.z);
+
+        if (_currentShakeIntensity > 0.01f)
+        {
+            Vector3 shakeRot = UnityEngine.Random.insideUnitSphere * _currentShakeIntensity;
+            targetRotation *= Quaternion.Euler(shakeRot);
+            _currentShakeIntensity = Mathf.Lerp(_currentShakeIntensity, 0f, Time.unscaledDeltaTime * shakeDecay);
+        }
+
+        transform.rotation = targetRotation;
+    }
+
+    public void Shake(float intensity)
+    {
+        _currentShakeIntensity = Mathf.Max(_currentShakeIntensity, intensity);
     }
 }
+

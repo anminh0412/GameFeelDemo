@@ -18,3 +18,4 @@ public class Interactable : MonoBehaviour
 
     protected virtual void OnInteract(GameObject other) { }
 }
+

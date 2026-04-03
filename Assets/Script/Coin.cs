@@ -12,3 +12,4 @@ public class Coin : Interactable
         Destroy(gameObject);
     }
 }
+

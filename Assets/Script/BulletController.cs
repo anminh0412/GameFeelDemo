@@ -44,7 +44,7 @@ public class BulletController : SimpleSingleton<BulletController>
         float targetDistance = force * distanceMultiplier;
         float duration = force * durationMultiplier;
         
-        // Nếu truyền vào >= 0 thì lấy thông số đó làm chiều cao tuyệt đối, ngược lại thì nội suy theo lực bắn
+        
         float arcHeight = customArcHeight >= 0f ? customArcHeight : (force * arcHeightMultiplier);
 
         Vector3 targetPos = bullet.transform.position + shootDirection * targetDistance;
@@ -128,3 +128,4 @@ public class BulletController : SimpleSingleton<BulletController>
         bullet.gameObject.Despawn();
     }
 }
+

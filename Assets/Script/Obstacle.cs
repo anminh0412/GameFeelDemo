@@ -10,3 +10,4 @@ public class Obstacle : Interactable
             player.TriggerObstacle(damage);
     }
 }
+

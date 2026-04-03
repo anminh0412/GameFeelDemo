@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody))]
-public class Movement : MonoBehaviour
+public class Movement : EntityComponent
 {
     [Header("Input")]
     [SerializeField] private InputActionAsset inputActions;
@@ -48,6 +48,10 @@ public class Movement : MonoBehaviour
     [Header("Components")]
     public PlayerAttack playerAttack;
 
+    [Header("Player Controller Info")]
+    [SerializeField] private int maxHealth = 3;
+    private int _health;
+
     public Rigidbody RB { get; private set; }
     public StateMachine StateMachine { get; private set; }
     
@@ -73,6 +77,7 @@ public class Movement : MonoBehaviour
 
     [HideInInspector] public bool IsGrounded;
     [HideInInspector] public bool WasGrounded;
+    [HideInInspector] public bool IsWallAhead;
     [HideInInspector] public Ground CurrentGroundHit;
     [HideInInspector] public Ground CurrentWallEdgeHit;
 
@@ -131,10 +136,29 @@ public class Movement : MonoBehaviour
         DefaultDrag = RB.linearDamping;
 
         StateMachine.Initialize(AirState);
+        _health = maxHealth;
+    }
+
+    public override void ResetState()
+    {
+        base.ResetState();
+        _health = maxHealth;
+        
+        if (RB != null)
+        {
+            RB.linearVelocity = Vector3.zero;
+        }
+
+        if (StateMachine != null && AirState != null)
+        {
+            StateMachine.ChangeState(AirState);
+        }
     }
 
     private void Update()
     {
+        if (Controller != null && Controller.IsStunned) return;
+
         ReadMoveInput();
         UpdateJumpBuffer();
         playerAttack?.ProcessShootingGraphics();
@@ -153,6 +177,8 @@ public class Movement : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (Controller != null && Controller.IsStunned) return;
+
         CheckEnvironment();
         StateMachine.CurrentState?.PhysicsUpdate();
     }
@@ -197,15 +223,19 @@ public class Movement : MonoBehaviour
         Vector3 groundOrigin = groundCheckPoint != null ? groundCheckPoint.position : transform.position;
         Vector3 wallOrigin = shoulderCheckPoint != null ? shoulderCheckPoint.position : transform.position + Vector3.up * 1f;
 
-        // Ground Check
+        
         IsGrounded = Physics.Raycast(groundOrigin, Vector3.down, out RaycastHit groundHit, groundCheckDistance, groundLayer);
         CurrentGroundHit = IsGrounded ? groundHit.collider.GetComponent<Ground>() : null;
 
-        // Ledge Check (Bắn đằng trước ngực / vai)
+        
+        IsWallAhead = Physics.Raycast(wallOrigin, transform.right, wallCheckDistance, groundLayer);
+
+        
         bool hitWallEdge = Physics.Raycast(wallOrigin, transform.right, out RaycastHit wallHit, wallEdgeCheckDistance, wallEdgeLayer);
         CurrentWallEdgeHit = hitWallEdge ? wallHit.collider.GetComponent<Ground>() : null;
 
         Debug.DrawRay(groundOrigin, Vector3.down * groundCheckDistance, IsGrounded ? Color.green : Color.red);
+        Debug.DrawRay(wallOrigin, transform.right * wallCheckDistance, IsWallAhead ? Color.yellow : Color.gray);
         Debug.DrawRay(wallOrigin, transform.right * wallEdgeCheckDistance, hitWallEdge ? Color.cyan : Color.red);
     }
 
@@ -216,7 +246,7 @@ public class Movement : MonoBehaviour
         float currentSpeed = moveSpeed;
         if (IsChargingShot)
         {
-            currentSpeed = moveSpeed * 0.1f; // Tốc độ giảm còn 10% khi đang gồng súng
+            currentSpeed = moveSpeed * 0.1f; 
         }
 
         vel.x = MoveInputX * currentSpeed;
@@ -231,7 +261,7 @@ public class Movement : MonoBehaviour
     public void Jump(Vector3 forceBase)
     {
         Vector3 vel = RB.linearVelocity;
-        vel.y = 0f; // Reset Y before jump
+        vel.y = 0f; 
         RB.linearVelocity = vel;
 
         RB.AddForce(forceBase, ForceMode.Impulse);
@@ -273,8 +303,36 @@ public class Movement : MonoBehaviour
         if (GameConfig.Instance != null && GameConfig.Instance.UseJuice) OnGround();
     }
 
+    public void TriggerCoin()      => OnCoin();
+    public void TriggerObstacle(int damage)
+    {
+        _health -= damage;
+
+        if (_health <= 0)
+        {
+            OnDead();
+            Respawn();
+        }
+        else
+        {
+            OnObstacle();
+        }
+    }
+
+    private void Respawn()
+    {
+        _health = maxHealth;
+
+        Transform startPoint = GameConfig.Instance?.StartPoint;
+        if (startPoint != null)
+            transform.position = startPoint.position;
+    }
+
     protected virtual void OnJump()   { }
     protected virtual void OnGround() { }
+    protected virtual void OnCoin()     { }
+    protected virtual void OnObstacle() { }
+    protected virtual void OnDead()     { }
 
     private void OnDrawGizmosSelected()
     {
@@ -286,3 +344,4 @@ public class Movement : MonoBehaviour
         Gizmos.DrawLine(wallOrigin, wallOrigin + transform.right * wallEdgeCheckDistance);
     }
 }
+
