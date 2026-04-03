@@ -1,0 +1,39 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.0/respin/6000.0.60f1-f02d6f9f9009' branch; Version is '6000.0.60f1 (61dfb374e36f) revision 6414259'; Using compiler version '193933523'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-DPC00189" at "2026-03-31T07:41:34.3993297Z"
+OS: 'Windows 10  (10.0.19045) 64bit Professional' Language: 'en' Physical Memory: 32557 MB
+BatchMode: 0, IsHumanControllingUs: 1, StartBugReporterOnCrash: 1, Is64bit: 1
+Date: 2026-03-31T07:41:34Z
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.0.60f1\Editor\Unity.exe
+-projectPath
+c:\Users\DPC00189\Documents\GameFeelDemo\My project
+-executeMethod
+MapGenerator.GenerateMap
+-quit
+-logFile
+c:\Users\DPC00189\Documents\GameFeelDemo\My project\map_gen_log.txt
+Successfully changed project path to: c:\Users\DPC00189\Documents\GameFeelDemo\My project
+C:/Users/DPC00189/Documents/GameFeelDemo/My project
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 9504, path: "C:/Program Files/Unity Hub/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.17.4+4293ba1
+  Session Id:              e5857769b35642bf968690e8c4d45562
+  Correlation Id:          34f6563025c5b528827374f6037dd7fa
+  External correlation Id: 4489393142493613420
+  Machine Id:              93V6C1V04Tn88XbGkx2QOUYPHPg=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-DPC00189" (connect: 0.00s, validation: 0.00s, handshake: 0.04s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-DPC00189-notifications" at "2026-03-31T07:41:34.445015Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 18967369208072-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.05s
+Exiting without the bug reporter. Application will terminate with return code 0
