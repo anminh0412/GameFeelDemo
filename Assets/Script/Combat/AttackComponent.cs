@@ -27,14 +27,25 @@ public class AttackComponent : EntityComponent, IAttacker
     public void Attack(float stunDuration = 0f, float knockbackForce = -1f, Vector3? customDirection = null)
     {
         if (_isAttacking || Stats == null) return;
+        AttackWithDamage(Stats.damage, stunDuration, knockbackForce, customDirection);
+    }
+
+    public void Attack(int damageOverride, float stunDuration = 0f, float knockbackForce = -1f, Vector3? customDirection = null)
+    {
+        if (_isAttacking || Stats == null) return;
+        AttackWithDamage(damageOverride, stunDuration, knockbackForce, customDirection);
+    }
+
+    private void AttackWithDamage(int damage, float stunDuration, float knockbackForce, Vector3? customDirection)
+    {
         _isAttacking = true;
 
         HitData hitDataTemplate = new HitData
         {
-            damage = Stats.damage,
+            damage         = damage,
             knockbackForce = knockbackForce < 0f ? Stats.knockbackForce : knockbackForce,
-            stunDuration = stunDuration,
-            instigator = gameObject
+            stunDuration   = stunDuration,
+            instigator     = gameObject
         };
 
         if (customDirection.HasValue)
